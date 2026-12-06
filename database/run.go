@@ -44,7 +44,7 @@ func ListRunSummaries(inbox string, maxAge int) ([]RunSummary, error) {
 	if maxAge > 0 {
 		minDate = new(time.Now().Add(-time.Second * time.Duration(maxAge)))
 	}
-	var summaries []RunSummary
+	summaries := []RunSummary{}
 	if err := db.Select(&summaries, query("run/summary"), inbox, inbox, minDate, minDate); err != nil {
 		return nil, err
 	}

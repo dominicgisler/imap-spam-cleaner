@@ -35,8 +35,13 @@ func RunSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if inbox != "" && len(summaries) == 0 {
+		http.Error(w, "no runs found for inbox", http.StatusNotFound)
+		return
+	}
+
 	var res []byte
-	if inbox != "" && len(summaries) > 0 {
+	if inbox != "" {
 		res, err = json.Marshal(summaries[0])
 	} else {
 		res, err = json.Marshal(summaries)
