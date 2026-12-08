@@ -116,8 +116,8 @@ An inbox without stored runs returns `404 Not Found`.
 |-----------------|--------------------------------------------------------------------------|
 | `inbox`         | IMAP username of the inbox. Inboxes with the same username are combined. |
 | `run_count`     | Number of stored runs for the inbox.                                     |
-| `first_run_at`  | Start time of the first stored run.                                      |
-| `last_run_at`   | Start time of the most recent stored run.                                |
+| `first_run_at`  | Start time of the first stored run, in UTC.                              |
+| `last_run_at`   | Start time of the most recent stored run, in UTC.                        |
 | `message_count` | Total number of messages loaded across runs.                             |
 | `skipped_count` | Total number of skipped messages across runs.                            |
 | `failed_count`  | Total number of failed message analyses.                                 |

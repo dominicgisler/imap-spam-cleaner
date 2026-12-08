@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	migVersion = 1
+	migVersion = 2
 	migDir     = "queries/migrations"
 )
 

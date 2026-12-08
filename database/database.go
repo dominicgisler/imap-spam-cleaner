@@ -13,6 +13,11 @@ var db *sqlx.DB
 
 const driverName = "sqlite"
 
+// dsnParams make the driver write time values as UTC in SQLite's own format
+// (2006-01-02 15:04:05.999999999-07:00) instead of time.Time.String(), so
+// stored times compare and sort chronologically as text.
+const dsnParams = "?_time_format=sqlite&_timezone=UTC"
+
 //go:embed queries/*
 var fs embed.FS
 
@@ -22,7 +27,7 @@ func Init(path string) (err error) {
 		return fmt.Errorf("database path is required")
 	}
 
-	db, err = sqlx.Open(driverName, path)
+	db, err = sqlx.Open(driverName, path+dsnParams)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
