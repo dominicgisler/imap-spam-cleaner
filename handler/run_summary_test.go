@@ -17,10 +17,22 @@ func get(t *testing.T, target string) *httptest.ResponseRecorder {
 	return rec
 }
 
-func TestRunSummaryWithoutRuns(t *testing.T) {
+// initDB opens a fresh database for the test and closes it again before
+// t.TempDir is removed: Windows can't delete the file while it is open.
+func initDB(t *testing.T) {
+	t.Helper()
 	if err := database.Init(filepath.Join(t.TempDir(), "store.db")); err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() {
+		if err := database.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+}
+
+func TestRunSummaryWithoutRuns(t *testing.T) {
+	initDB(t)
 
 	rec := get(t, "/runs/summary")
 	if rec.Code != http.StatusOK {
@@ -37,9 +49,7 @@ func TestRunSummaryWithoutRuns(t *testing.T) {
 }
 
 func TestRunSummaryForInboxWithRuns(t *testing.T) {
-	if err := database.Init(filepath.Join(t.TempDir(), "store.db")); err != nil {
-		t.Fatal(err)
-	}
+	initDB(t)
 	run := &database.Run{Inbox: "info@example.com", MessageCount: 4, MovedCount: 1}
 	if err := database.AddRun(run); err != nil {
 		t.Fatal(err)
