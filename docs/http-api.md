@@ -106,8 +106,9 @@ curl "http://localhost:8080/runs/summary?maxage=86400"
 ]
 ```
 
-When `inbox` is omitted, an array of summaries will be returned.
+When `inbox` is omitted, an array of summaries will be returned, which is empty (`[]`) as long as no run is stored.
 If an inbox is provided, only one summary element will be returned.
+An inbox without stored runs returns `404 Not Found`.
 
 ### Fields
 
