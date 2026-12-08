@@ -40,6 +40,14 @@ func Init(path string) (err error) {
 	return nil
 }
 
+// Close closes the database opened by Init.
+func Close() error {
+	if db == nil {
+		return nil
+	}
+	return db.Close()
+}
+
 func query(file string) string {
 	bs, err := fs.ReadFile("queries/" + file + ".sql")
 	if err != nil {

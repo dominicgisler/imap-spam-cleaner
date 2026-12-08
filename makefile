@@ -1,4 +1,4 @@
-.PHONY: default lint docs publish --tag
+.PHONY: default lint test docs publish --tag
 .DEFAULT_GOAL := default
 
 default: --tag
@@ -9,6 +9,9 @@ fix:
 
 lint:
 	@golangci-lint run
+
+test:
+	@go test ./...
 
 docs:
 	@docker run --rm -it -p 8000:8000 -v $(PWD):/docs squidfunk/mkdocs-material

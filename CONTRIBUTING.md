@@ -128,7 +128,7 @@ All changes must be submitted via Pull Requests.
 ### Review Process
 
 * PRs are reviewed by the maintainer
-* Linting must pass
+* Linting and tests must pass
 * Smaller PRs are reviewed faster
 
 ### AI Usage Policy
@@ -194,9 +194,13 @@ The documentation is automatically built and deployed to [GitHub Pages](https://
 
 ## Testing
 
-There are currently no automated tests in this project.
+Tests run in CI on every pull request and must pass. Run them locally with:
 
-However, contributions adding tests are welcome.
+```bash
+make test
+```
+
+Contributions adding tests are welcome.
 
 If adding tests:
 

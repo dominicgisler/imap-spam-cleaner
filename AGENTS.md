@@ -13,15 +13,16 @@ go run .                     # needs ./config.yml (copy config.example.yml); cre
 go run . -now                # process every inbox once, ignoring schedules, then exit (no HTTP server)
 go run . -analyze-only       # score only: never mark/move messages, never record runs
 make lint                    # golangci-lint; .golangci.yml sets issues.fix, so it rewrites files
+make test                    # go test ./...
 make fix                     # go fix ./... (modernizers)
 make docs                    # preview docs via Docker on :8000
 make TAG=x.y.z               # multi-arch Docker build (version injected via -ldflags main.version)
 docker compose -f docker-compose.dev.yml up   # local spamd (:783) and rspamd (:11333)
 ```
 
-There are no automated tests yet. Any new ones should use the standard `testing` package (`go test ./...`; single test: `go test ./provider -run TestName`).
+Tests use the standard `testing` package (single test: `go test ./handler -run TestName`). Tests that need the database call `database.Init` on a file in `t.TempDir()` and `database.Close` in `t.Cleanup` (see `initDB` in `handler/run_summary_test.go`); the connection is a package-level global, so these tests must not call `t.Parallel()`.
 
-CI: golangci-lint v2.15.0 with `only-new-issues` (linters: errorlint, gocritic, gocyclo, gosec, usestdlibvars; gofmt/goimports). golangci-lint refuses to run if it was built with an older Go than the `go` directive in `go.mod`, so bump the pin in `.github/workflows/golangci-lint.yml` (and the local install) together with the Go version. Docs CI runs `mkdocs build --strict`, so a broken link or nav entry fails the deploy. `docs/contributing.md` only includes the root `CONTRIBUTING.md` (pymdownx.snippets), so edit the root file.
+CI runs `go test ./...` and golangci-lint v2.15.0 with `only-new-issues` (linters: errorlint, gocritic, gocyclo, gosec, usestdlibvars; gofmt/goimports). golangci-lint refuses to run if it was built with an older Go than the `go` directive in `go.mod`, so bump the pin in `.github/workflows/golangci-lint.yml` (and the local install) together with the Go version. Docs CI runs `mkdocs build --strict`, so a broken link or nav entry fails the deploy. `docs/contributing.md` only includes the root `CONTRIBUTING.md` (pymdownx.snippets), so edit the root file.
 
 ## Architecture
 
