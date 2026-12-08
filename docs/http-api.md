@@ -106,9 +106,10 @@ curl "http://localhost:8080/runs/summary?maxage=86400"
 ]
 ```
 
-When `inbox` is omitted, an array of summaries will be returned, which is empty (`[]`) as long as no run is stored.
+When `inbox` is omitted, an array of summaries will be returned.
+It is empty (`[]`) when no stored run matches, e.g. before the first run or when all runs are older than `maxage`.
 If an inbox is provided, only one summary element will be returned.
-An inbox without stored runs returns `404 Not Found`.
+When no stored run of that inbox matches, e.g. for an unknown inbox or when all its runs are older than `maxage`, `404 Not Found` is returned.
 
 ### Fields
 
