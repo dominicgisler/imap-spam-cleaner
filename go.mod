@@ -8,13 +8,13 @@ require (
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/jmoiron/sqlx v1.4.0
-	github.com/ollama/ollama v0.40.18
+	github.com/ollama/ollama v0.40.19
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/sashabaranov/go-openai v1.44.0
 	github.com/sirupsen/logrus v1.10.2
-	google.golang.org/genai v1.79.1
+	google.golang.org/genai v1.80.0
 	gopkg.in/yaml.v3 v3.0.1
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
