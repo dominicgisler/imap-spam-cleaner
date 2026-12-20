@@ -3,16 +3,16 @@ module github.com/dominicgisler/imap-spam-cleaner
 go 1.27.3
 
 require (
-	github.com/emersion/go-imap/v2 v2.0.0-beta.9
+	github.com/emersion/go-imap/v2 v2.0.0-beta.10
 	github.com/emersion/go-message v0.18.2
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/jmoiron/sqlx v1.4.0
-	github.com/ollama/ollama v0.40.21
+	github.com/ollama/ollama v0.40.23
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/sashabaranov/go-openai v1.44.0
 	github.com/sirupsen/logrus v1.10.2
-	google.golang.org/genai v1.82.0
+	google.golang.org/genai v1.84.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.64.0
 )
