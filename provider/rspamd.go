@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -28,6 +29,10 @@ func (p *Rspamd) Name() string {
 }
 
 func (p *Rspamd) ValidateConfig(config map[string]string) error {
+
+	if config["url"] == "" {
+		return errors.New("rspamd url is required")
+	}
 
 	uri, err := url.Parse(config["url"])
 	if err != nil {
