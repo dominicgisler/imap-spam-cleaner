@@ -33,6 +33,8 @@ Messages that arrive while the application is stopped for longer than `maxage` a
 
 Runs of the same inbox never overlap. If a run is still in progress when the next one is due, that run is skipped.
 
+Some IMAP servers close connections that are idle while messages are analyzed. If that happens, the application logs in again before it moves the next spam message.
+
 Schedules use the standard 5-field cron syntax and are evaluated in UTC in the Docker image.
 
 Example:

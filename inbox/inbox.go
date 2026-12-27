@@ -131,6 +131,11 @@ func processInbox(ctx app.Context, inbox app.Inbox, prov app.Provider) {
 				continue
 			}
 
+			if err = im.EnsureConnected(); err != nil {
+				logx.Errorf("Could not move message (%s): %v\n", m.Subject, err)
+				continue
+			}
+
 			if inbox.MarkRead {
 				if err = im.MarkRead(m.UID); err != nil {
 					logx.Errorf("Could not mark message #%d (%s) read: %v\n", m.UID, m.Subject, err)
