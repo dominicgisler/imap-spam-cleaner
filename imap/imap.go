@@ -15,37 +15,26 @@ import (
 	"github.com/emersion/go-message/mail"
 )
 
+// noopTimeout limits how long EnsureConnected waits for the server to answer.
+var noopTimeout = 30 * time.Second
+
 type Imap struct {
-	client *imapclient.Client
-	cfg    app.Inbox
+	client      *imapclient.Client
+	cfg         app.Inbox
+	uidValidity uint32
 }
 
 func New(cfg app.Inbox) (*Imap, error) {
-
-	var err error
-	var mailboxes []*imap.ListData
 
 	i := &Imap{
 		cfg: cfg,
 	}
 
-	if cfg.TLS {
-		i.client, err = imapclient.DialTLS(fmt.Sprintf("%s:%d", cfg.Host, cfg.Port), nil)
-	} else {
-		i.client, err = imapclient.DialInsecure(fmt.Sprintf("%s:%d", cfg.Host, cfg.Port), nil)
+	if err := i.connect(); err != nil {
+		return nil, err
 	}
 
-	if err != nil {
-		i.Close()
-		return nil, fmt.Errorf("failed to dial IMAP server: %w", err)
-	}
-
-	if err = i.client.Login(cfg.Username, cfg.Password).Wait(); err != nil {
-		i.Close()
-		return nil, fmt.Errorf("failed to login: %w", err)
-	}
-
-	mailboxes, err = i.client.List("", "*", nil).Collect()
+	mailboxes, err := i.client.List("", "*", nil).Collect()
 	if err != nil {
 		logx.Warnf("failed to list mailboxes: %v", err)
 		return i, nil
@@ -59,11 +48,70 @@ func New(cfg app.Inbox) (*Imap, error) {
 	return i, nil
 }
 
+func (i *Imap) connect() error {
+
+	var err error
+
+	if i.cfg.TLS {
+		i.client, err = imapclient.DialTLS(fmt.Sprintf("%s:%d", i.cfg.Host, i.cfg.Port), nil)
+	} else {
+		i.client, err = imapclient.DialInsecure(fmt.Sprintf("%s:%d", i.cfg.Host, i.cfg.Port), nil)
+	}
+	if err != nil {
+		i.Close()
+		return fmt.Errorf("failed to dial IMAP server: %w", err)
+	}
+
+	if err = i.client.Login(i.cfg.Username, i.cfg.Password).Wait(); err != nil {
+		i.Close()
+		return fmt.Errorf("failed to login: %w", err)
+	}
+
+	return nil
+}
+
 func (i *Imap) Close() {
 	if i.client != nil {
 		i.client.Logout()
 		_ = i.client.Close()
+		i.client = nil
 	}
+}
+
+// EnsureConnected checks the connection and reopens it if the server dropped
+// it, e.g. because it was idle for too long while messages were analyzed. It
+// fails if the UIDs of the loaded messages aren't valid anymore.
+func (i *Imap) EnsureConnected() error {
+
+	if i.client != nil {
+		client := i.client
+		timer := time.AfterFunc(noopTimeout, func() { _ = client.Close() })
+		err := client.Noop().Wait()
+		timer.Stop()
+		if err == nil {
+			return nil
+		}
+		logx.Debugf("IMAP connection lost, reconnecting: %v", err)
+		_ = client.Close()
+	}
+
+	if err := i.connect(); err != nil {
+		return err
+	}
+
+	mbox, err := i.client.Select(i.cfg.Inbox, nil).Wait()
+	if err != nil {
+		i.Close()
+		return fmt.Errorf("failed to select INBOX: %w", err)
+	}
+
+	// UIDs are only valid as long as UIDVALIDITY stays the same
+	if mbox.UIDValidity != i.uidValidity {
+		i.Close()
+		return fmt.Errorf("UIDVALIDITY of %s changed, loaded messages are outdated", i.cfg.Inbox)
+	}
+
+	return nil
 }
 
 func (i *Imap) LoadMessages() ([]Message, error) {
@@ -79,6 +127,7 @@ func (i *Imap) LoadMessages() ([]Message, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to select INBOX: %w", err)
 	}
+	i.uidValidity = mbox.UIDValidity
 	logx.Debugf("Found %d messages in inbox", mbox.NumMessages)
 
 	searchCrit := &imap.SearchCriteria{}
